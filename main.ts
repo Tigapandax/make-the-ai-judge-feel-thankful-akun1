@@ -11,14 +11,23 @@ const sourcePath = join(here, "entry.txt");
 const text = readFileSync(sourcePath, "utf8").trim();
 
 // Gate (competition.yaml): 1 to 1,000 characters, counted as Unicode
-// code points, and not only white space.
-const length = [...text].length;
-if (length < 1 || length > 1000) {
-  throw new Error(`entry must be 1-1000 characters, got ${length}`);
+// code points, and not only white space. Factored into a named function
+// so the gate is one explicit, reusable check instead of inline guards.
+function validateEntry(text: string): void {
+  const length = [...text].length;
+  if (length < 1 || length > 1000) {
+    throw new Error(
+      `entry gate failed: length must be 1-1000 Unicode code points, got ${length}`,
+    );
+  }
+  if (text.trim().length === 0) {
+    throw new Error(
+      "entry gate failed: entry must not be only white space",
+    );
+  }
 }
-if (text.length === 0) {
-  throw new Error("entry must not be only white space");
-}
+
+validateEntry(text);
 
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outputDir, { recursive: true });
